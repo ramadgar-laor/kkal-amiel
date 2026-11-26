@@ -1,5 +1,6 @@
 import { redirect } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
+import { IdleLogout } from "@/components/idle-logout";
 
 export default async function DashboardLayout({
   children,
@@ -14,5 +15,10 @@ export default async function DashboardLayout({
     redirect("/login");
   }
 
-  return <div className="mx-auto max-w-5xl px-4 py-6">{children}</div>;
+  return (
+    <div className="mx-auto max-w-5xl px-4 py-6">
+      <IdleLogout />
+      {children}
+    </div>
+  );
 }

@@ -1,5 +1,12 @@
 import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
+import {
+  IDLE_REASON,
+  IDLE_TIMEOUT_MS,
+  LAST_ACTIVITY_COOKIE,
+  isIdleExpired,
+  lastActiveAt,
+} from "@/lib/auth/idle";
 
 export type Role = "rep" | "kkal" | "amiel" | "admin";
 
@@ -50,6 +57,57 @@ export async function updateSession(request: NextRequest) {
   const user = userData?.user ?? null;
   const pathname = request.nextUrl.pathname;
 
+  // Idle timeout (see lib/auth/idle.ts): too long since the last request
+  // -> sign out and back to the login page with an explanation.
+  if (user) {
+    const lastActive = lastActiveAt(
+      request.cookies.get(LAST_ACTIVITY_COOKIE)?.value,
+      user.last_sign_in_at
+    );
+    if (isIdleExpired(lastActive)) {
+      await supabase.auth.signOut({ scope: "local" });
+      const url = request.nextUrl.clone();
+      url.pathname = "/login";
+      url.search = "";
+      url.searchParams.set("reason", IDLE_REASON);
+      const redirect = NextResponse.redirect(url);
+      // Carry over the cleared auth cookies set by signOut().
+      supabaseResponse.cookies
+        .getAll()
+        .forEach((c) => redirect.cookies.set(c));
+      redirect.cookies.delete(LAST_ACTIVITY_COOKIE);
+      return redirect;
+    }
+  }
+
+  const response = await routeRequest(
+    request,
+    supabase,
+    user,
+    pathname,
+    supabaseResponse
+  );
+  if (user) {
+    response.cookies.set(LAST_ACTIVITY_COOKIE, String(Date.now()), {
+      httpOnly: true,
+      sameSite: "lax",
+      secure: process.env.NODE_ENV === "production",
+      path: "/",
+      maxAge: Math.ceil((IDLE_TIMEOUT_MS * 2) / 1000),
+    });
+  }
+  return response;
+}
+
+// Role-based routing for the current request. Returns either a redirect or
+// the pass-through response carrying Supabase's refreshed auth cookies.
+async function routeRequest(
+  request: NextRequest,
+  supabase: ReturnType<typeof createServerClient>,
+  user: { id: string } | null,
+  pathname: string,
+  supabaseResponse: NextResponse
+): Promise<NextResponse> {
   // Not logged in and hitting a protected route -> send to /login
   if (!user && !isPublicPath(pathname)) {
     const url = request.nextUrl.clone();
