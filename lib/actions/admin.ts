@@ -4,8 +4,10 @@ import { createClient } from "@/lib/supabase/server";
 import {
   createUserSchema,
   changeRoleSchema,
+  changePhoneSchema,
   type CreateUserInput,
   type ChangeRoleInput,
+  type ChangePhoneInput,
 } from "@/lib/validation/admin";
 
 async function requireAdmin() {
@@ -52,6 +54,15 @@ export async function createUser(input: CreateUserInput) {
 
   if (error) {
     return { error: error.message };
+  }
+
+  // The phone lives on profiles (admins may update any profile -- see the
+  // profiles_admin_update_all policy); admin_create_user doesn't take it.
+  if (v.phone) {
+    await supabase
+      .from("profiles")
+      .update({ phone: v.phone })
+      .eq("id", data as string);
   }
 
   await supabase.from("status_audit_log").insert({
@@ -104,5 +115,28 @@ export async function changeUserRole(input: ChangeRoleInput) {
     notes: null,
   });
 
+  return { success: true as const };
+}
+
+export async function changeUserPhone(input: ChangePhoneInput) {
+  const parsed = changePhoneSchema.safeParse(input);
+  if (!parsed.success) {
+    return { error: "invalid_input" as const };
+  }
+  const v = parsed.data;
+
+  const { supabase, error: authError } = await requireAdmin();
+  if (authError) {
+    return { error: authError };
+  }
+
+  const { error } = await supabase
+    .from("profiles")
+    .update({ phone: v.phone || null })
+    .eq("id", v.profileId);
+
+  if (error) {
+    return { error: error.message };
+  }
   return { success: true as const };
 }

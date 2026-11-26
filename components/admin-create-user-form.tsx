@@ -50,7 +50,7 @@ export function AdminCreateUserForm() {
       return;
     }
     setCreatedEmail(values.email);
-    reset({ role: "kkal", email: "", password: "", displayName: "" });
+    reset({ role: "kkal", email: "", password: "", displayName: "", phone: "" });
     router.refresh();
   }
 
@@ -121,6 +121,16 @@ export function AdminCreateUserForm() {
           <div>
             <label className={labelClass}>שם לתצוגה</label>
             <input className={inputClass} {...register("displayName")} />
+          </div>
+          <div>
+            <label className={labelClass}>טלפון</label>
+            <input
+              type="tel"
+              dir="ltr"
+              className={inputClass}
+              placeholder="+972-50-000-0000"
+              {...register("phone")}
+            />
           </div>
           <div>
             <label className={labelClass}>סיסמה זמנית</label>

@@ -1,8 +1,9 @@
 import { createClient } from "@/lib/supabase/server";
 import { US_COUNTRY_CODE } from "@/lib/data/us-states";
+import { statesInRegions } from "@/lib/data/us-regions";
 
 // "My countries" scope for KKL staff screens. Each KKL user can pick the
-// countries (and, for the US, the states) they're responsible for on
+// countries (and, for the US, whole regions and/or states) they're responsible for on
 // /profile. Their lists then show only those countries by default, with a
 // one-click switch to everything (?scope=all). A KKL user with no countries
 // picked -- and every admin -- simply sees everything, with no switch.
@@ -12,7 +13,12 @@ export const SCOPE_ALL = "all";
 
 export type KkalScope = {
   countries: string[];
+  // Every US state in view: the picked states plus all states of the picked
+  // regions (East / Central / West, see lib/data/us-regions.ts).
   usStates: string[];
+  usRegions: string[];
+  // Only the individually picked states (for display).
+  usPickedStates: string[];
   // The user has an assignment at all (otherwise always "everything").
   hasAssignment: boolean;
   // The user asked to see everything despite having an assignment.
@@ -30,16 +36,22 @@ export async function getKkalScope(sp: SearchParams): Promise<KkalScope> {
 
   let countries: string[] = [];
   let usStates: string[] = [];
+  let usRegions: string[] = [];
+  let usPickedStates: string[] = [];
   if (user) {
     const { data } = await supabase
       .from("profiles")
-      .select("role, responsible_countries, responsible_us_states")
+      .select("role, responsible_countries, responsible_us_states, responsible_us_regions")
       .eq("id", user.id)
       .single();
     // Only KKL staff are scoped; admins always see everything.
     if (data?.role === "kkal") {
       countries = data.responsible_countries ?? [];
-      usStates = data.responsible_us_states ?? [];
+      usRegions = data.responsible_us_regions ?? [];
+      usPickedStates = data.responsible_us_states ?? [];
+      usStates = Array.from(
+        new Set([...(data.responsible_us_states ?? []), ...statesInRegions(usRegions)])
+      );
     }
   }
 
@@ -49,6 +61,8 @@ export async function getKkalScope(sp: SearchParams): Promise<KkalScope> {
   return {
     countries,
     usStates,
+    usRegions,
+    usPickedStates,
     hasAssignment,
     showAll,
     active: hasAssignment && !showAll,

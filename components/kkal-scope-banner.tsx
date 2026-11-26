@@ -1,6 +1,7 @@
 import Link from "next/link";
 import { getCountryName } from "@/lib/data/countries";
 import { US_COUNTRY_CODE, getUsStateName } from "@/lib/data/us-states";
+import { describeUsArea } from "@/lib/data/us-regions";
 import { hrefWithScope, type KkalScope } from "@/lib/kkal/scope";
 
 // Strip shown above KKL lists for staff who have "my countries" set:
@@ -23,9 +24,11 @@ export function KkalScopeBanner({
   const names = scope.countries
     .map((c) => {
       if (c === US_COUNTRY_CODE && scope.usStates.length > 0) {
-        return `${getCountryName(c)} (${scope.usStates
-          .map((s) => getUsStateName(s))
-          .join(", ")})`;
+        return `${getCountryName(c)} (${describeUsArea(
+          scope.usRegions,
+          scope.usPickedStates,
+          (s) => getUsStateName(s)
+        )})`;
       }
       return getCountryName(c);
     })

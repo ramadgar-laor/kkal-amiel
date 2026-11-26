@@ -37,7 +37,7 @@ export default async function ProfilePage() {
 
   const { data: profile } = await supabase
     .from("profiles")
-    .select("role, email, display_name, responsible_countries, responsible_us_states")
+    .select("role, email, display_name, phone, responsible_countries, responsible_us_states, responsible_us_regions")
     .eq("id", user.id)
     .single();
   if (!profile) redirect("/login");
@@ -78,7 +78,11 @@ export default async function ProfilePage() {
         {role === "rep" ? (
           <p className="text-sm text-black/60">{d.repEditIntro}</p>
         ) : (
-          <StaffNameForm d={d} initialName={profile.display_name ?? ""} />
+          <StaffNameForm
+            d={d}
+            initialName={profile.display_name ?? ""}
+            initialPhone={profile.phone ?? ""}
+          />
         )}
       </section>
 
@@ -120,6 +124,7 @@ export default async function ProfilePage() {
             d={d}
             locale={locale}
             initialCountries={profile.responsible_countries ?? []}
+            initialRegions={profile.responsible_us_regions ?? []}
             initialStates={profile.responsible_us_states ?? []}
           />
         </section>

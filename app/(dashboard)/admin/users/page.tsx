@@ -3,6 +3,8 @@ import { AdminRoleSelect } from "@/components/admin-role-select";
 import { AdminCreateUserForm } from "@/components/admin-create-user-form";
 import { getCountryName } from "@/lib/data/countries";
 import { getUsStateName } from "@/lib/data/us-states";
+import { describeUsArea } from "@/lib/data/us-regions";
+import { AdminPhoneField } from "@/components/admin-phone-field";
 
 const ROLE_LABEL: Record<string, string> = {
   rep: "שגריר",
@@ -18,7 +20,7 @@ export default async function AdminUsersPage() {
 
   const { data: profiles } = await supabase
     .from("profiles")
-    .select("id, role, email, display_name, created_at, responsible_countries, responsible_us_states")
+    .select("id, role, email, display_name, phone, created_at, responsible_countries, responsible_us_states, responsible_us_regions")
     .order("created_at", { ascending: false });
 
   const counts = (profiles ?? []).reduce<Record<string, number>>((acc, p) => {
@@ -86,12 +88,18 @@ export default async function AdminUsersPage() {
                         {(p.responsible_countries as string[])
                           .map((c) => getCountryName(c))
                           .join(", ")}
-                        {(p.responsible_us_states ?? []).length > 0 &&
-                          ` (ארה״ב: ${(p.responsible_us_states as string[])
-                            .map((s) => getUsStateName(s))
-                            .join(", ")})`}
+                        {((p.responsible_us_regions ?? []).length > 0 ||
+                          (p.responsible_us_states ?? []).length > 0) &&
+                          ` (ארה״ב: ${describeUsArea(
+                            (p.responsible_us_regions ?? []) as string[],
+                            (p.responsible_us_states ?? []) as string[],
+                            (s) => getUsStateName(s)
+                          )})`}
                       </div>
                     )}
+                  {p.role !== "rep" && (
+                    <AdminPhoneField profileId={p.id} phone={p.phone} />
+                  )}
                 </div>
                 <AdminRoleSelect
                   profileId={p.id}

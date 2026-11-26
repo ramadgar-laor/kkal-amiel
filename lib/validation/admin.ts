@@ -17,6 +17,7 @@ export const createUserSchema = z.object({
   password: z.string().min(8),
   role: z.enum(STAFF_ROLES),
   displayName: z.string().trim().optional().or(z.literal("")),
+  phone: z.string().trim().max(40).optional().or(z.literal("")),
 });
 
 export type CreateUserInput = z.infer<typeof createUserSchema>;
@@ -27,3 +28,10 @@ export const changeRoleSchema = z.object({
 });
 
 export type ChangeRoleInput = z.infer<typeof changeRoleSchema>;
+
+export const changePhoneSchema = z.object({
+  profileId: z.string().uuid(),
+  phone: z.string().trim().max(40),
+});
+
+export type ChangePhoneInput = z.infer<typeof changePhoneSchema>;

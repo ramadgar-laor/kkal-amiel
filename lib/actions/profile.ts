@@ -4,6 +4,7 @@ import { revalidatePath } from "next/cache";
 import { createClient } from "@/lib/supabase/server";
 import { COUNTRIES_EN } from "@/lib/data/countries";
 import { US_COUNTRY_CODE, US_STATE_CODES } from "@/lib/data/us-states";
+import { US_REGION_CODES, statesInRegions } from "@/lib/data/us-regions";
 import { OTHER_OPTION } from "@/lib/data/kkal-reps-options";
 import {
   repProfileSchema,
@@ -26,16 +27,20 @@ async function currentUser() {
   return { supabase, user: data.user };
 }
 
-// Staff (KKL / Amiel / admin): a single display name.
-export async function updateMyDisplayName(displayName: string): Promise<Result> {
+// Staff (KKL / Amiel / admin): display name and phone.
+export async function updateMyStaffDetails(
+  displayName: string,
+  phone: string
+): Promise<Result> {
   const name = displayName.trim();
   if (!name) return { error: "name_required" };
+  const cleanPhone = phone.trim().slice(0, 40);
   const { supabase, user } = await currentUser();
   if (!user) return { error: "not_authenticated" };
 
   const { error } = await supabase
     .from("profiles")
-    .update({ display_name: name })
+    .update({ display_name: name, phone: cleanPhone || null })
     .eq("id", user.id);
   if (error) return { error: error.message };
 
@@ -92,16 +97,26 @@ export async function updateMyRepDetails(input: RepProfileInput): Promise<Result
   return { success: true };
 }
 
-// KKL staff: which countries (and, for the US, which states) they handle.
+// KKL staff: which countries they handle and, for the US, which regions
+// (East / Central / West) and/or extra individual states. States already
+// inside a picked region aren't stored separately.
 export async function updateMyRegions(
   countries: string[],
+  usRegions: string[],
   usStates: string[]
 ): Promise<Result> {
   const cleanCountries = Array.from(new Set(countries)).filter((c) =>
     COUNTRY_CODES.has(c)
   );
-  const cleanStates = cleanCountries.includes(US_COUNTRY_CODE)
-    ? Array.from(new Set(usStates)).filter((s) => US_STATE_CODES.has(s))
+  const hasUs = cleanCountries.includes(US_COUNTRY_CODE);
+  const cleanRegions = hasUs
+    ? Array.from(new Set(usRegions)).filter((r) => US_REGION_CODES.has(r))
+    : [];
+  const covered = new Set(statesInRegions(cleanRegions));
+  const cleanStates = hasUs
+    ? Array.from(new Set(usStates)).filter(
+        (s) => US_STATE_CODES.has(s) && !covered.has(s)
+      )
     : [];
 
   const { supabase, user } = await currentUser();
@@ -112,6 +127,7 @@ export async function updateMyRegions(
     .update({
       responsible_countries: cleanCountries,
       responsible_us_states: cleanStates,
+      responsible_us_regions: cleanRegions,
     })
     .eq("id", user.id);
   if (error) return { error: error.message };

@@ -4,6 +4,7 @@
 // USPS code (e.g. "NY") -- getUsStateName() resolves it for display, and
 // falls back to the raw value for older free-text entries.
 import { getCountryName } from "@/lib/data/countries";
+import { getUsRegionName, getUsRegionOfState } from "@/lib/data/us-regions";
 
 export const US_COUNTRY_CODE = "US";
 
@@ -137,7 +138,8 @@ export function usStatesFor(locale: "he" | "en") {
   return locale === "en" ? US_STATES_EN : US_STATES_HE;
 }
 
-// "ארצות הברית · ניו יורק" for US reps, plain country name otherwise.
+// "ארצות הברית · מזרח · ניו יורק" for US rows (country, region, state),
+// plain country name otherwise. The region is derived from the state.
 export function formatCountryWithState(
   country: string | null | undefined,
   state: string | null | undefined,
@@ -145,7 +147,9 @@ export function formatCountryWithState(
 ): string {
   const name = getCountryName(country, locale);
   if (country === US_COUNTRY_CODE && state) {
-    return `${name} · ${getUsStateName(state, locale)}`;
+    const region = getUsRegionOfState(state);
+    const regionPart = region ? `${getUsRegionName(region, locale)} · ` : "";
+    return `${name} · ${regionPart}${getUsStateName(state, locale)}`;
   }
   return name;
 }
