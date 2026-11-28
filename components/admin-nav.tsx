@@ -17,6 +17,7 @@ type AdminNavLabels = {
   amielEvents: string;
   amielPayments: string;
   amielBudget: string;
+  amielUsers: string;
   groupKkal: string;
   groupAmiel: string;
 };
@@ -100,6 +101,7 @@ export function AdminNav({ labels }: { labels: AdminNavLabels }) {
     { href: "/amiel/events", label: labels.amielEvents, active: isActive("/amiel/events") },
     { href: "/amiel/payments", label: labels.amielPayments, active: isActive("/amiel/payments") },
     { href: "/amiel/budget", label: labels.amielBudget, active: isActive("/amiel/budget") },
+    { href: "/amiel/users", label: labels.amielUsers, active: isActive("/amiel/users") },
   ];
 
   const flatItems = [

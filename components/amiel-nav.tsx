@@ -12,6 +12,7 @@ export function AmielNav({
     amielPayments: string;
     amielEvents: string;
     amielBudget: string;
+    amielUsers: string;
   };
 }) {
   const pathname = usePathname();
@@ -22,6 +23,7 @@ export function AmielNav({
     { href: "/amiel/payments", label: labels.amielPayments },
     { href: "/amiel/events", label: labels.amielEvents },
     { href: "/amiel/budget", label: labels.amielBudget },
+    { href: "/amiel/users", label: labels.amielUsers },
   ];
 
   return (
