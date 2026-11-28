@@ -201,12 +201,6 @@ export default async function RepDashboardPage() {
         </div>
       </div>
 
-      <KkalContactCard
-        contacts={kkalContacts}
-        areaLabel={formatCountryWithState(rep?.country, rep?.state, locale)}
-        d={d}
-      />
-
       <div className="rounded-xl bg-white border border-black/5 p-6 shadow-sm">
         <div className="flex items-center justify-between flex-wrap gap-2">
           <div>
@@ -380,6 +374,12 @@ export default async function RepDashboardPage() {
           </div>
         )}
       </div>
+
+      <KkalContactCard
+        contacts={kkalContacts}
+        areaLabel={formatCountryWithState(rep?.country, rep?.state, locale)}
+        d={d}
+      />
     </div>
   );
 }
