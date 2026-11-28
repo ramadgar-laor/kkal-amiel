@@ -4,6 +4,9 @@ import { StatusBadge } from "@/components/status-badge";
 import { formatDateDMY } from "@/lib/utils/date";
 import { getCurrentLocale } from "@/lib/i18n/server";
 import { getDictionary } from "@/lib/i18n/dictionaries";
+import { KkalContactCard } from "@/components/kkal-contact-card";
+import { pickKkalContacts, type KkalContactRow } from "@/lib/kkal/rep-contacts";
+import { formatCountryWithState } from "@/lib/data/us-states";
 
 function t(template: string, values: Record<string, string | number> = {}) {
   return Object.entries(values).reduce(
@@ -56,9 +59,18 @@ export default async function RepDashboardPage() {
   const { data: userData } = await supabase.auth.getUser();
   const { data: rep } = await supabase
     .from("reps")
-    .select("status, first_name_he, last_name_he, country")
+    .select("status, first_name_he, last_name_he, country, state")
     .eq("profile_id", userData.user!.id)
     .single();
+
+  // The KKL staff member(s) responsible for this ambassador's country (and
+  // US region) -- see lib/kkal/rep-contacts.ts.
+  const { data: contactRows } = await supabase.rpc("get_my_kkal_contacts");
+  const kkalContacts = pickKkalContacts(
+    (contactRows ?? []) as KkalContactRow[],
+    rep?.country ?? null,
+    rep?.state ?? null
+  );
 
   const { data: events } = await supabase
     .from("events")
@@ -188,6 +200,12 @@ export default async function RepDashboardPage() {
           )}
         </div>
       </div>
+
+      <KkalContactCard
+        contacts={kkalContacts}
+        areaLabel={formatCountryWithState(rep?.country, rep?.state, locale)}
+        d={d}
+      />
 
       <div className="rounded-xl bg-white border border-black/5 p-6 shadow-sm">
         <div className="flex items-center justify-between flex-wrap gap-2">
