@@ -1,7 +1,6 @@
 import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
 import {
-  IDLE_REASON,
   IDLE_TIMEOUT_MS,
   LAST_ACTIVITY_COOKIE,
   isIdleExpired,
@@ -58,7 +57,7 @@ export async function updateSession(request: NextRequest) {
   const pathname = request.nextUrl.pathname;
 
   // Idle timeout (see lib/auth/idle.ts): too long since the last request
-  // -> sign out and back to the login page with an explanation.
+  // -> sign out and back to the plain login page.
   if (user) {
     const lastActive = lastActiveAt(
       request.cookies.get(LAST_ACTIVITY_COOKIE)?.value,
@@ -69,7 +68,6 @@ export async function updateSession(request: NextRequest) {
       const url = request.nextUrl.clone();
       url.pathname = "/login";
       url.search = "";
-      url.searchParams.set("reason", IDLE_REASON);
       const redirect = NextResponse.redirect(url);
       // Carry over the cleared auth cookies set by signOut().
       supabaseResponse.cookies

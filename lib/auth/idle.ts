@@ -3,7 +3,8 @@
 // Enforced on the server in the proxy (lib/supabase/middleware.ts): every
 // request from a signed-in user refreshes a "last activity" cookie, and a
 // request that arrives more than IDLE_TIMEOUT_MS after the last activity
-// signs the user out and sends them to /login?reason=idle. The client-side
+// signs the user out and sends them to the regular login page (no message,
+// by request). The client-side
 // IdleLogout component does the same in an open browser tab, so a screen
 // left open doesn't keep showing data after the limit.
 //
@@ -16,7 +17,6 @@ export const IDLE_TIMEOUT_MS = IDLE_TIMEOUT_HOURS * 60 * 60 * 1000;
 
 export const LAST_ACTIVITY_COOKIE = "kkl_last_activity";
 export const LAST_ACTIVITY_STORAGE_KEY = "kkl_last_activity";
-export const IDLE_REASON = "idle";
 
 // Latest moment the user did something: the newer of the activity cookie and
 // their last sign-in. Returns null when neither is known.

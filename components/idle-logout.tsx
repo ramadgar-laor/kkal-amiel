@@ -3,7 +3,6 @@
 import { useEffect } from "react";
 import { createClient } from "@/lib/supabase/client";
 import {
-  IDLE_REASON,
   IDLE_TIMEOUT_MS,
   LAST_ACTIVITY_STORAGE_KEY,
 } from "@/lib/auth/idle";
@@ -60,7 +59,7 @@ export function IdleLogout() {
       try {
         await createClient().auth.signOut({ scope: "local" });
       } finally {
-        window.location.href = `/login?reason=${IDLE_REASON}`;
+        window.location.href = "/login";
       }
     };
 

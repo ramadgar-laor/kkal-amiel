@@ -87,7 +87,6 @@ export const dictionaries = {
       subtitle: "התחברות עבור שגרירים, קק\"ל ועמיאל",
       intro:
         "המערכת שבה שגרירי קק\"ל ברחבי העולם מגישים בקשות תמיכה לאירועים בקהילה, עוקבים אחר האישור ומגישים חשבוניות לתשלום.",
-      idleNotice: "נותקת מהמערכת אחרי 7 שעות ללא פעילות. יש להתחבר מחדש.",
       email: "דוא\"ל",
       password: "סיסמה",
       submit: "התחברות",
@@ -610,7 +609,6 @@ export const dictionaries = {
       subtitle: "For ambassadors, KKL staff and Amiel staff",
       intro:
         "Where KKL ambassadors around the world request support for community events, track approvals and submit invoices for payment.",
-      idleNotice: "You were signed out after 7 hours without activity. Please sign in again.",
       email: "Email",
       password: "Password",
       submit: "Sign in",
