@@ -29,7 +29,7 @@ export function AmielNav({
   return (
     <nav
       aria-label={labels.amielDashboard}
-      className="flex items-center gap-1 overflow-x-auto"
+      className="flex items-center gap-1 overflow-x-auto no-scrollbar"
     >
       {items.map((item) => {
         const active =

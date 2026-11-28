@@ -46,6 +46,14 @@ body {
   font-family: var(--font-sans);
 }
 
+/* Horizontally scrollable nav rows on narrow screens, without a visible bar. */
+.no-scrollbar {
+  scrollbar-width: none;
+}
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
 [dir="rtl"] {
   text-align: right;
 }

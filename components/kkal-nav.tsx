@@ -25,7 +25,7 @@ export function KkalNav({
   return (
     <nav
       aria-label={labels.kkalDashboard}
-      className="flex items-center gap-1 overflow-x-auto"
+      className="flex items-center gap-1 overflow-x-auto no-scrollbar"
     >
       {items.map((item) => {
         const active = item.exact

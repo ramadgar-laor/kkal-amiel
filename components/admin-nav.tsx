@@ -57,7 +57,7 @@ function NavGroup({ label, active, items }: { label: string; active: boolean; it
       >
         {label} ▾
       </summary>
-      <div className="absolute end-0 top-full mt-1 min-w-48 rounded-md border border-black/10 bg-white py-1 shadow-lg z-20">
+      <div className="absolute start-0 top-full mt-1 min-w-48 rounded-md border border-black/10 bg-white py-1 shadow-lg z-20">
         {items.map((item) => (
           <Link
             key={item.href}
@@ -111,7 +111,7 @@ export function AdminNav({ labels }: { labels: AdminNavLabels }) {
   ];
 
   return (
-    <nav aria-label={labels.adminDashboard} className="flex items-center gap-1">
+    <nav aria-label={labels.adminDashboard} className="flex flex-wrap items-center gap-1">
       <Link
         href={flatItems[0].href}
         className={`whitespace-nowrap rounded-md px-2.5 py-1.5 text-sm font-medium transition ${

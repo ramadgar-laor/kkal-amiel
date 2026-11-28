@@ -61,33 +61,23 @@ export default async function RootLayout({
   return (
     <html lang={locale} dir={dir} className="h-full antialiased">
       <body className="min-h-full flex flex-col bg-background text-foreground">
+        {/* Two rows: brand + language + profile on top, the role's navigation
+            on its own full-width row below -- so menus with many items (Amiel,
+            admin) never get squeezed next to the logo. */}
         <header className="border-b border-black/10 bg-white">
-          <div className="mx-auto max-w-5xl flex items-center gap-4 px-4 py-3">
-            <Link href="/" aria-label={dict.appName} className="shrink-0">
+          <div className="mx-auto max-w-5xl flex items-center gap-3 px-4 py-2.5">
+            <Link
+              href="/"
+              aria-label={dict.appName}
+              className="shrink-0 flex items-center gap-3 min-w-0"
+            >
               <KklLogo className="h-12 w-auto py-1" />
+              <span className="text-sm font-semibold text-(--color-brand-dark) hidden sm:inline truncate">
+                {dict.appName}
+              </span>
             </Link>
 
-            {profile?.role === "kkal" && <KkalNav labels={dict.nav} />}
-            {profile?.role === "amiel" && <AmielNav labels={dict.nav} />}
-            {profile?.role === "admin" && <AdminNav labels={dict.nav} />}
-            {profile?.role === "rep" && <RepNav labels={dict.nav} />}
-            {profile?.role === "rep" && (
-              <Link
-                href={REP_GUIDE_URL}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="whitespace-nowrap rounded-md px-2.5 py-1.5 text-sm font-medium text-black/60 hover:bg-black/5 hover:text-(--color-brand-dark) transition"
-              >
-                {dict.nav.repGuide} ↗
-              </Link>
-            )}
-
-            <div className="flex items-center gap-4 ms-auto">
-              {!user && (
-                <span className="text-sm font-medium text-(--color-brand-dark) hidden sm:inline">
-                  {dict.appName}
-                </span>
-              )}
+            <div className="flex items-center gap-2 sm:gap-4 ms-auto">
               <LocaleSwitcher locale={locale} />
               {user && profile && (
                 <ProfileMenu
@@ -99,6 +89,27 @@ export default async function RootLayout({
               )}
             </div>
           </div>
+
+          {profile && ["kkal", "amiel", "admin", "rep"].includes(profile.role) && (
+            <div className="border-t border-black/5 bg-(--color-brand-light)/30">
+              <div className="mx-auto max-w-5xl px-4 py-1.5 flex items-center gap-1">
+                {profile.role === "kkal" && <KkalNav labels={dict.nav} />}
+                {profile.role === "amiel" && <AmielNav labels={dict.nav} />}
+                {profile.role === "admin" && <AdminNav labels={dict.nav} />}
+                {profile.role === "rep" && <RepNav labels={dict.nav} />}
+                {profile.role === "rep" && (
+                  <Link
+                    href={REP_GUIDE_URL}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="whitespace-nowrap rounded-md px-2.5 py-1.5 text-sm font-medium text-black/60 hover:bg-black/5 hover:text-(--color-brand-dark) transition"
+                  >
+                    {dict.nav.repGuide} ↗
+                  </Link>
+                )}
+              </div>
+            </div>
+          )}
         </header>
         <main className="flex-1 bg-(--color-brand-light)/40">{children}</main>
         <footer className="border-t border-black/10 py-4 text-center text-xs text-black/50">

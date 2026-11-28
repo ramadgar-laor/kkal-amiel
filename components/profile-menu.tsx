@@ -44,10 +44,10 @@ export function ProfileMenu({
         aria-haspopup="menu"
         className="flex items-center gap-2 rounded-md px-2 py-1.5 text-sm hover:bg-black/5 transition"
       >
-        <span className="font-medium text-(--color-brand-dark) max-w-[12rem] truncate">
+        <span className="font-medium text-(--color-brand-dark) max-w-[8rem] sm:max-w-[12rem] truncate">
           {displayName}
         </span>
-        <span className="inline-block rounded-full bg-(--color-accent-light) text-(--color-accent-dark) px-2.5 py-0.5 text-xs font-medium">
+        <span className="hidden sm:inline-block whitespace-nowrap rounded-full bg-(--color-accent-light) text-(--color-accent-dark) px-2.5 py-0.5 text-xs font-medium">
           {roleLabel}
         </span>
         <span
