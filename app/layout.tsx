@@ -11,6 +11,7 @@ import { AmielNav } from "@/components/amiel-nav";
 import { AdminNav } from "@/components/admin-nav";
 import { RepNav } from "@/components/rep-nav";
 import { ProfileMenu } from "@/components/profile-menu";
+import { PublicSignInLink } from "@/components/public-sign-in-link";
 import { createClient } from "@/lib/supabase/server";
 
 // Font: a plain system-font stack defined in globals.css (see --font-sans)
@@ -87,6 +88,7 @@ export default async function RootLayout({
                   profileLabel={dict.profile.menuLink}
                 />
               )}
+              {!user && <PublicSignInLink label={dict.nav.login} />}
             </div>
           </div>
 

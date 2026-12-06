@@ -125,6 +125,8 @@ export const dictionaries = {
       title: "הרשמת שגריר חדש",
       subtitle:
         'מילוי הטופס יוצר עבורך חשבון במערכת ומחליף את הרישום הקודם בטופס Google. לאחר שליחה, הפרטים יועברו לאישור קק"ל.',
+      alreadyRegistered: "כבר נרשמת בעבר?",
+      goToLogin: "לכניסה למערכת",
       introTitle: 'תוכנית שגרירי קק"ל',
       introParagraphs: [
         "שליחים יקרים,",
@@ -649,6 +651,8 @@ export const dictionaries = {
       title: "New ambassador registration",
       subtitle:
         "Submitting this form creates your account and replaces the previous Google Form. After submitting, your details go to KKL for approval.",
+      alreadyRegistered: "Already registered?",
+      goToLogin: "Sign in",
       introTitle: "KKL Ambassadors Program",
       introParagraphs: [
         "Dear emissaries,",
