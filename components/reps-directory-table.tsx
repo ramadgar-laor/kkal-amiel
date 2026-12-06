@@ -45,6 +45,116 @@ export type RepDirectoryRow = {
 
 const formatDate = formatDateDMY;
 
+// ---- Column sorting ------------------------------------------------------
+// Clicking a column header sorts by it: first click ascending (א→ת / A→Z /
+// oldest first), second click descending, third click returns to the
+// default order (newest registration first, as the server sends it).
+// Empty values always go to the bottom, in both directions.
+
+type SortKey =
+  | "name"
+  | "email"
+  | "phone"
+  | "country"
+  | "organization"
+  | "institution"
+  | "role"
+  | "activityLevel"
+  | "missionStart"
+  | "createdAt"
+  | "status";
+type SortDir = "asc" | "desc";
+
+const collator = new Intl.Collator(["he", "en"], {
+  sensitivity: "base",
+  numeric: true,
+});
+
+function sortValue(r: RepDirectoryRow, key: SortKey): string | null {
+  switch (key) {
+    case "name":
+      return r.displayName || r.localName;
+    case "email":
+      return r.email;
+    case "phone":
+      return r.whatsappPhone ?? r.missionPhone;
+    case "country":
+      return formatCountryWithState(r.country, r.state) || null;
+    case "organization":
+      return r.organization;
+    case "institution":
+      return [r.institutionType, r.institutionCity].filter(Boolean).join(" · ") || null;
+    case "role":
+      return r.mainRole;
+    case "activityLevel":
+      return r.activityLevel
+        ? PARTICIPATION_LABEL_HE[r.activityLevel] ?? r.activityLevel
+        : null;
+    // Dates are ISO strings, so plain string order is chronological order.
+    case "missionStart":
+      return r.missionStartDate ?? r.missionEndDateExpected;
+    case "createdAt":
+      return r.createdAt;
+    case "status":
+      return STATUS_FILTER_LABEL[r.status] ?? r.status;
+  }
+}
+
+const DATE_KEYS: SortKey[] = ["missionStart", "createdAt"];
+
+function compareRows(
+  a: RepDirectoryRow,
+  b: RepDirectoryRow,
+  key: SortKey,
+  dir: SortDir
+): number {
+  const va = sortValue(a, key)?.trim() || null;
+  const vb = sortValue(b, key)?.trim() || null;
+  if (va === null && vb === null) return 0;
+  if (va === null) return 1; // empties last, whatever the direction
+  if (vb === null) return -1;
+  const base = DATE_KEYS.includes(key)
+    ? va < vb ? -1 : va > vb ? 1 : 0
+    : collator.compare(va, vb);
+  return dir === "asc" ? base : -base;
+}
+
+function SortableTh({
+  label,
+  sortKey,
+  activeKey,
+  dir,
+  onSort,
+}: {
+  label: string;
+  sortKey: SortKey;
+  activeKey: SortKey | null;
+  dir: SortDir;
+  onSort: (key: SortKey) => void;
+}) {
+  const active = activeKey === sortKey;
+  return (
+    <th
+      className="px-3 py-2 font-medium text-start"
+      aria-sort={active ? (dir === "asc" ? "ascending" : "descending") : "none"}
+    >
+      <button
+        type="button"
+        onClick={() => onSort(sortKey)}
+        title="לחיצה למיון לפי עמודה זו"
+        className={`inline-flex items-center gap-1 whitespace-nowrap hover:text-(--color-brand) transition ${
+          active ? "text-(--color-brand) font-semibold" : ""
+        }`}
+      >
+        {label}
+        <span aria-hidden="true" className={active ? "" : "text-black/25"}>
+          {active ? (dir === "asc" ? "▲" : "▼") : "↕"}
+        </span>
+      </button>
+    </th>
+  );
+}
+
 export function RepsDirectoryTable({
   rows,
   exportHref,
@@ -55,8 +165,22 @@ export function RepsDirectoryTable({
   const { navigate, isPending, pendingId } = useRowNavigation();
   const [search, setSearch] = useState("");
   const [status, setStatus] = useState("all");
+  const [sortKey, setSortKey] = useState<SortKey | null>(null);
+  const [sortDir, setSortDir] = useState<SortDir>("asc");
 
-  const filtered = useMemo(() => {
+  const handleSort = (key: SortKey) => {
+    if (sortKey !== key) {
+      setSortKey(key);
+      setSortDir("asc");
+    } else if (sortDir === "asc") {
+      setSortDir("desc");
+    } else {
+      setSortKey(null);
+      setSortDir("asc");
+    }
+  };
+
+  const filteredUnsorted = useMemo(() => {
     const q = search.trim().toLowerCase();
     return rows.filter((r) => {
       if (status !== "all" && r.status !== status) return false;
@@ -80,6 +204,17 @@ export function RepsDirectoryTable({
       return haystack.includes(q);
     });
   }, [rows, search, status]);
+
+  const filtered = useMemo(() => {
+    if (!sortKey) return filteredUnsorted;
+    // Array.prototype.sort is stable, so ties keep the default
+    // (newest-first) order.
+    return [...filteredUnsorted].sort((a, b) =>
+      compareRows(a, b, sortKey, sortDir)
+    );
+  }, [filteredUnsorted, sortKey, sortDir]);
+
+  const thProps = { activeKey: sortKey, dir: sortDir, onSort: handleSort };
 
   return (
     <div className="space-y-3">
@@ -124,22 +259,22 @@ export function RepsDirectoryTable({
         <p className="text-sm text-black/50">לא נמצאו שגרירים התואמים לחיפוש.</p>
       ) : (
         <div className="space-y-1.5">
-          <p className="text-xs text-black/40">לחיצה על שורה פותחת את פרטי השגריר לעריכה.</p>
+          <p className="text-xs text-black/40">לחיצה על שורה פותחת את פרטי השגריר לעריכה · לחיצה על כותרת עמודה ממיינת לפיה (לחיצה נוספת הופכת את הסדר).</p>
           <div className="rounded-xl bg-white border border-black/5 overflow-x-auto">
           <table className="w-full text-xs min-w-[1100px]">
             <thead>
               <tr className="border-b border-black/10 text-black/50 text-start">
-                <th className="px-3 py-2 font-medium text-start">שם</th>
-                <th className="px-3 py-2 font-medium text-start">מייל</th>
-                <th className="px-3 py-2 font-medium text-start">טלפון</th>
-                <th className="px-3 py-2 font-medium text-start">מדינה</th>
-                <th className="px-3 py-2 font-medium text-start">ארגון שולח</th>
-                <th className="px-3 py-2 font-medium text-start">מוסד / עיר פעילות</th>
-                <th className="px-3 py-2 font-medium text-start">תפקיד</th>
-                <th className="px-3 py-2 font-medium text-start">רמת מעורבות</th>
-                <th className="px-3 py-2 font-medium text-start">תאריכי שליחות</th>
-                <th className="px-3 py-2 font-medium text-start">נרשם בתאריך</th>
-                <th className="px-3 py-2 font-medium text-start">סטטוס</th>
+                <SortableTh label="שם" sortKey="name" {...thProps} />
+                <SortableTh label="מייל" sortKey="email" {...thProps} />
+                <SortableTh label="טלפון" sortKey="phone" {...thProps} />
+                <SortableTh label="מדינה" sortKey="country" {...thProps} />
+                <SortableTh label="ארגון שולח" sortKey="organization" {...thProps} />
+                <SortableTh label="מוסד / עיר פעילות" sortKey="institution" {...thProps} />
+                <SortableTh label="תפקיד" sortKey="role" {...thProps} />
+                <SortableTh label="רמת מעורבות" sortKey="activityLevel" {...thProps} />
+                <SortableTh label="תאריכי שליחות" sortKey="missionStart" {...thProps} />
+                <SortableTh label="נרשם בתאריך" sortKey="createdAt" {...thProps} />
+                <SortableTh label="סטטוס" sortKey="status" {...thProps} />
                 <th className="px-3 py-2 font-medium text-start">עדכון סטטוס / פרטים</th>
               </tr>
             </thead>
