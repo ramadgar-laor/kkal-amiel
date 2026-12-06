@@ -142,14 +142,35 @@ function SortableTh({
         type="button"
         onClick={() => onSort(sortKey)}
         title="לחיצה למיון לפי עמודה זו"
-        className={`inline-flex items-center gap-1 whitespace-nowrap hover:text-(--color-brand) transition ${
+        className={`group inline-flex items-center gap-1.5 whitespace-nowrap rounded px-1 -mx-1 py-0.5 hover:text-(--color-brand) hover:bg-(--color-brand-light) transition ${
           active ? "text-(--color-brand) font-semibold" : ""
         }`}
       >
         {label}
-        <span aria-hidden="true" className={active ? "" : "text-black/25"}>
-          {active ? (dir === "asc" ? "▲" : "▼") : "↕"}
-        </span>
+        {/* Two stacked chevrons: both grey when the column isn't sorted,
+            the active direction in brand blue when it is. */}
+        <svg
+          aria-hidden="true"
+          viewBox="0 0 12 16"
+          className="h-4 w-3 shrink-0"
+        >
+          <path
+            d="M6 1.5 L10.5 6.5 H1.5 Z"
+            className={
+              active && dir === "asc"
+                ? "fill-(--color-brand)"
+                : "fill-black/30 group-hover:fill-(--color-brand)/60"
+            }
+          />
+          <path
+            d="M6 14.5 L10.5 9.5 H1.5 Z"
+            className={
+              active && dir === "desc"
+                ? "fill-(--color-brand)"
+                : "fill-black/30 group-hover:fill-(--color-brand)/60"
+            }
+          />
+        </svg>
       </button>
     </th>
   );
