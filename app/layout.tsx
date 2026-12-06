@@ -13,6 +13,9 @@ import { RepNav } from "@/components/rep-nav";
 import { ProfileMenu } from "@/components/profile-menu";
 import { PublicSignInLink } from "@/components/public-sign-in-link";
 import { createClient } from "@/lib/supabase/server";
+// Vercel Web Analytics: cookie-free page-view counting (no consent banner
+// needed). Data shows under the kkal-system project -> Analytics in Vercel.
+import { Analytics } from "@vercel/analytics/next";
 
 // Font: a plain system-font stack defined in globals.css (see --font-sans)
 // rather than next/font/google. This keeps builds from depending on
@@ -117,6 +120,7 @@ export default async function RootLayout({
         <footer className="border-t border-black/10 py-4 text-center text-xs text-black/50">
           © {new Date().getFullYear()} קרן קימת לישראל ועמיאל טורס
         </footer>
+        <Analytics />
       </body>
     </html>
   );
