@@ -206,11 +206,11 @@ export function RepEditForm({
             {errors.lastNameHe && <p className={errorClass}>שדה חובה</p>}
           </div>
           <div>
-            <label className={labelClass}>שם פרטי (שפת המדינה)</label>
+            <label className={labelClass}>שם פרטי (אנגלית)</label>
             <input className={inputClass} {...register("firstNameLocal")} />
           </div>
           <div>
-            <label className={labelClass}>שם משפחה (שפת המדינה)</label>
+            <label className={labelClass}>שם משפחה (אנגלית)</label>
             <input className={inputClass} {...register("lastNameLocal")} />
           </div>
           <div>
