@@ -166,3 +166,31 @@ export async function updateRepDetails(profileId: string, input: RepEditInput) {
 
   return { success: true as const };
 }
+
+/**
+ * Change an ambassador's email (which is also their sign-in address).
+ * The real checks live in the database function kkal_update_rep_email
+ * (KKL/admin only, ambassadors only, valid + unused address); it updates
+ * the auth user, the email identity and the profile, and writes the audit
+ * log. Errors come back as short codes the panel turns into Hebrew.
+ */
+export async function updateRepEmail(profileId: string, email: string) {
+  const supabase = await createClient();
+  const { data: userData } = await supabase.auth.getUser();
+  if (!userData.user) {
+    return { error: "not_authenticated" as const };
+  }
+
+  const { error } = await supabase.rpc("kkal_update_rep_email", {
+    p_profile_id: profileId,
+    p_new_email: email,
+  });
+
+  if (error) {
+    const known = ["invalid_email", "email_taken", "not_allowed", "target_not_allowed"];
+    const code = known.find((k) => error.message.includes(k));
+    return { error: (code ?? "unknown") as string };
+  }
+
+  return { success: true as const };
+}

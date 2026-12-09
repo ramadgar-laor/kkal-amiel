@@ -2,6 +2,7 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { createClient } from "@/lib/supabase/server";
 import { RepEditForm } from "@/components/rep-edit-form";
+import { RepEmailPanel } from "@/components/rep-email-panel";
 
 export default async function RepEditPage({
   params,
@@ -42,6 +43,9 @@ export default async function RepEditPage({
             {[profile?.display_name, profile?.email].filter(Boolean).join(" · ")}
           </p>
         )}
+      </div>
+      <div className="rounded-xl bg-white p-6 shadow-sm border border-black/5">
+        <RepEmailPanel profileId={id} email={profile?.email ?? null} />
       </div>
       <div className="rounded-xl bg-white p-6 shadow-sm border border-black/5">
         <RepEditForm profileId={id} rep={rep} />
